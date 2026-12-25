@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qué piden las empresas en cada empleo</title>
+<meta name="description" content="Skills, sueldos, idiomas y experiencia que piden las empresas en 39 tipos de empleo, sacados de sus propias ofertas.">
+<style>
+:root{color-scheme:light;--plano:#f9f9f9;--sup:#fff;--tinta:#191919;--tinta2:#666;--linea:#e7e7e7;--eje:#c2c2c2;--serie:#257de0;--suave:#cce3fd;--aviso:#fff6e0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--plano:#0b0b0b;--sup:#191919;--tinta:#efefef;--tinta2:#9c9c9c;--linea:#303030;--eje:#474747;--serie:#338ced;--suave:#0e3d7e;--aviso:#33290f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plano);color:var(--tinta);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.15rem;margin:0 0 4px}
+p{margin:0 0 12px}.sub{color:var(--tinta2);max-width:70ch}.peq{font-size:.875rem;color:var(--tinta2)}
+.filtros{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 16px;position:sticky;top:0;background:var(--plano);padding:12px 0;z-index:5}
+.filtros label{display:grid;gap:4px;font-size:.8rem;color:var(--tinta2);flex:1 1 200px;min-width:0}
+select,button{font:inherit;color:var(--tinta);background:var(--sup);border:1px solid var(--eje);border-radius:8px;padding:9px 12px;min-height:44px;max-width:100%}
+select{width:100%}
+:focus-visible{outline:2px solid var(--serie);outline-offset:2px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.caja{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:18px 20px;margin-bottom:16px;min-width:0}
+.cifras .caja{margin:0}.cifra{font-size:1.6rem;font-weight:650;line-height:1.2}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}.dos .fila{grid-template-columns:125px 1fr 54px}.dos .caja{margin:0}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.botones button{font-size:.875rem;padding:6px 14px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--tinta);color:var(--sup);border-color:var(--tinta)}
+.fila{display:grid;grid-template-columns:minmax(120px,230px) 1fr 58px;gap:12px;align-items:center;min-height:30px;border-radius:6px}
+.fila:hover{background:var(--plano)}
+.fila>span:first-child{font-size:.92rem;overflow-wrap:anywhere}
+.pista{height:12px;border-left:1px solid var(--eje)}.pista i{display:block;height:100%;background:var(--serie);border-radius:0 4px 4px 0;min-width:2px}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem}
+.falta{background:var(--aviso);border-radius:8px;padding:12px 14px;font-size:.92rem;margin:8px 0}
+.tabla{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linea);vertical-align:top}th{color:var(--tinta2);font-weight:500;white-space:nowrap}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td button{background:none;border:0;padding:0;min-height:0;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--eje)}
+#globo{position:fixed;pointer-events:none;background:var(--tinta);color:var(--sup);padding:8px 11px;border-radius:8px;font-size:.84rem;max-width:280px;opacity:0;z-index:9}
+.seccion{margin-top:32px}details summary{cursor:pointer;padding:6px 0}
+@media(max-width:560px){.fila{grid-template-columns:minmax(0,1.1fr) 1fr 48px;gap:8px}.filtros{position:static}main{padding:22px 14px 48px}.caja{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Qué piden las empresas en cada empleo</h1>
+<p class="sub" id="intro"></p>
+
+<div class="filtros">
+  <label>Tipo de empleo<select id="puesto"></select></label>
+  <label>Dónde<select id="zona"></select></label>
+  <label>Nivel<select id="nivel"></select></label>
+</div>
+
+<div class="cifras" id="cifras" aria-live="polite"></div>
+
+<section class="caja">
+  <h2 id="tit"></h2>
+  <p class="peq" id="expl"></p>
+  <div class="botones" id="orden" role="group" aria-label="Orden de las skills"></div>
+  <div class="botones" id="grupos" role="group" aria-label="Tipo de skill"></div>
+  <div id="skills"></div>
+</section>
+
+<div class="dos">
+  <section class="caja"><h2>Años de experiencia</h2><p class="peq" id="nanos"></p><div id="anos"></div></section>
+  <section class="caja"><h2>Desde dónde se trabaja</h2><p class="peq">Todas las ofertas de la selección</p><div id="modal"></div></section>
+  <section class="caja"><h2>Idiomas</h2><p class="peq">Los que nombra la oferta o en los que está escrita</p><div id="leng"></div></section>
+  <section class="caja"><h2>Países con más ofertas</h2><p class="peq" id="npais"></p><div id="pais"></div></section>
+</div>
+
+<section class="caja seccion">
+  <h2>Todos los empleos, de un vistazo</h2>
+  <p class="peq" id="exptabla"></p>
+  <div class="tabla"><table><thead><tr><th>Empleo</th><th>Ofertas</th><th>Sueldo mediano</th><th>Lo que más lo distingue</th></tr></thead><tbody id="todos"></tbody></table></div>
+</section>
+
+<section class="caja seccion">
+  <h2>Dónde faltan datos</h2>
+  <p class="peq" id="expfalta"></p>
+  <div class="tabla"><table><thead><tr><th>Empleo</th><th>Qué falta</th></tr></thead><tbody id="faltan"></tbody></table></div>
+</section>
+
+<section class="caja seccion">
+  <h2>Cómo se ha hecho y qué límites tiene</h2>
+  <div id="metodo"></div>
+</section>
+</main>
+<div id="globo" role="status"></div>
+<script id="d" type="application/json">__DATOS__</script>
+<script>
+const D=JSON.parse(document.getElementById('d').textContent),$=i=>document.getElementById(i);
+const nf=new Intl.NumberFormat('es-ES',{useGrouping:'always'}),n=x=>nf.format(x),pc=x=>(x<10?x.toLocaleString('es-ES',{maximumFractionDigits:1}):Math.round(x))+' %';
+const eur=x=>n(Math.round(x/500)*500)+' €';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PER=D.grupos.indexOf('Personales'),NOM=Object.fromEntries(D.puestos.map(p=>[p[0],p[1]]));
+const h=new URLSearchParams(location.hash.slice(1));
+const E={p:NOM[h.get('p')]?h.get('p'):'ia_implantacion',z:'eu',v:'todos',o:'pct',g:-1};
+if(D.zonas.some(z=>z[0]===h.get('z')))E.z=h.get('z');
+if(D.niveles.some(z=>z[0]===h.get('v')))E.v=h.get('v');
+const cel=(p,z,v)=>D.datos[p+'|'+z+'|'+v]||{n:0,t:0,e:0,m:[0,0,0,0]};
+const falta=t=>`<div class="falta">${t}</div>`;
+function barras(el,filas,max){
+  el.innerHTML=filas.map(f=>`<div class="fila" tabindex="0" data-g="${esc(f.g)}"><span>${esc(f.t)}</span><span class="pista"><i style="width:${Math.max(.5,100*f.v/max)}%"></i></span><span class="val">${f.x||pc(f.v)}</span></div>`).join('');
+}
+function distingue(c,k,min){ // las que mas se salen de lo normal y a la vez se piden de verdad
+  return (c.s||[]).filter(s=>D.grupo[s[0]]!==PER&&s[1]>=min&&s[2]>=1.3).sort((a,b)=>b[2]*Math.sqrt(b[1])-a[2]*Math.sqrt(a[1])).slice(0,k);
+}
+function pintar(){
+  const c=cel(E.p,E.z,E.v),nom=NOM[E.p],zona=D.zonas.find(z=>z[0]===E.z)[1],niv=D.niveles.find(z=>z[0]===E.v)[1];
+  history.replaceState(null,'','#p='+E.p+'&z='+E.z+'&v='+E.v);
+  const rango=c.eur?`<div class="cifra">${eur(c.eur[1])}</div><div class="peq">Sueldo bruto anual mediano. La mitad central va de ${eur(c.eur[0])} a ${eur(c.eur[2])}. ${n(c.eur[3])} ofertas lo publican.</div>`
+    :`<div class="cifra">Sin datos</div><div class="peq">Solo ${c.eurn||0} ofertas publican sueldo. Hacen falta ${D.minsal}.</div>`;
+  $('cifras').innerHTML=`<div class="caja"><div class="cifra">${n(c.n)}</div><div class="peq">ofertas distintas de ${n(c.e)} empresas</div></div><div class="caja">${rango}</div><div class="caja"><div class="cifra">${n(c.t)}</div><div class="peq">ofertas con texto usadas para sacar las skills</div></div>`;
+  $('tit').textContent='Skills para '+nom;
+  $('expl').textContent=`${zona}, ${niv.toLowerCase()}. `+(E.o==='pct'?'Porcentaje de ofertas que nombran cada skill.':'Skills que aquí se piden mucho más que en el resto de empleos. La cifra es cuántas veces más.');
+  $('orden').innerHTML=[['pct','Lo que más piden'],['lift','Lo que distingue este empleo']].map(o=>`<button data-o="${o[0]}" aria-pressed="${E.o===o[0]}">${o[1]}</button>`).join('');
+  $('grupos').innerHTML=[[-1,'Técnicas y de negocio'],...D.grupos.map((g,i)=>[i,g])].map(o=>`<button data-g="${o[0]}" aria-pressed="${E.g===o[0]}">${o[1]}</button>`).join('');
+  if(!c.s)$('skills').innerHTML=falta(`Hay ${c.t} ofertas con texto y hacen falta ${D.min} para dar porcentajes fiables. Se podría rellenar con más ofertas. Prueba con una zona o un nivel más amplio.`);
+  else{
+    let s=c.s.filter(x=>E.g<0?D.grupo[x[0]]!==PER:D.grupo[x[0]]===E.g);
+    if(E.o==='lift')s=s.filter(x=>x[1]>=3&&x[2]>=1.3).sort((a,b)=>b[2]-a[2]);
+    s=s.slice(0,20);
+    if(!s.length)$('skills').innerHTML=falta('Ninguna skill de este tipo destaca en esta selección.');
+    else barras($('skills'),s.map(x=>({t:D.skills[x[0]],v:E.o==='pct'?x[1]:x[2],x:E.o==='pct'?pc(x[1]):x[2].toLocaleString('es-ES')+' x',g:`${D.skills[x[0]]}: la nombra el ${pc(x[1])} de las ofertas, ${x[2].toLocaleString('es-ES')} veces lo habitual en el resto de empleos.`})),E.o==='pct'?Math.max(...s.map(x=>x[1])):s[0][2]);
+  }
+  if(c.a){$('nanos').textContent=`${n(c.a[5])} ofertas dicen una cifra`;const N=['0 a 1','2 a 3','4 a 5','6 a 9','10 o más'];barras($('anos'),N.map((t,i)=>({t:t+' años',v:c.a[i],g:`${pc(c.a[i])} de las que dan una cifra piden ${t} años.`})),Math.max(...c.a.slice(0,5)));}
+  else{$('nanos').textContent='';$('anos').innerHTML=falta('Muy pocas ofertas dicen cuántos años piden. Se podría rellenar con más ofertas.');}
+  if(c.n){barras($('modal'),D.modal.map((t,i)=>({t,v:100*c.m[i]/c.n,g:`${n(c.m[i])} ofertas`})),Math.max(...c.m)*100/c.n);}else $('modal').innerHTML=falta('Sin ofertas en esta selección.');
+  if(c.l&&c.l.length)barras($('leng'),c.l.map(x=>({t:x[0],v:x[1],g:`${x[0]}: ${pc(x[1])} de las ofertas con texto`})),100);else $('leng').innerHTML=falta('Datos insuficientes en esta selección.');
+  const w=cel(E.p,'todo','todos');$('npais').textContent='En todo el mundo y todos los niveles';
+  if(w.p&&w.p.length)barras($('pais'),w.p.map(x=>({t:x[0],v:x[1],x:n(x[1]),g:`${n(x[1])} ofertas en ${x[0]}`})),w.p[0][1]);else $('pais').innerHTML=falta('Sin datos.');
+  $('exptabla').textContent=`${zona}, ${niv.toLowerCase()}. Pulsa un empleo para verlo arriba.`;
+  $('todos').innerHTML=D.puestos.map(p=>[p,cel(p[0],E.z,E.v)]).sort((a,b)=>b[1].n-a[1].n).map(([p,c])=>`<tr><td><button data-p="${p[0]}">${esc(p[1])}</button></td><td class="n">${n(c.n)}</td><td class="n">${c.eur?eur(c.eur[1]):'Faltan datos'}</td><td>${c.s?distingue(c,5,5).map(s=>esc(D.skills[s[0]])).join(', ')||'Nada destaca':'Faltan ofertas'}</td></tr>`).join('');
+  $('expfalta').textContent=`${zona}, ${niv.toLowerCase()}. Para enseñar skills hacen falta ${D.min} ofertas con texto, y para el sueldo, ${D.minsal} que lo publiquen.`;
+  const f=D.puestos.map(p=>{const c=cel(p[0],E.z,E.v),q=[];if(!c.s)q.push(`Skills: hay ${c.t} ofertas con texto, faltan ${D.min-c.t}`);if(!c.eur)q.push(`Sueldo: lo publican ${c.eurn||0}, faltan ${D.minsal-(c.eurn||0)}`);return q.length?`<tr><td>${esc(p[1])}</td><td>${q.join('. ')}.</td></tr>`:''}).join('');
+  $('faltan').innerHTML=f||'<tr><td colspan="2">En esta selección hay datos suficientes para todos los empleos.</td></tr>';
+}
+const grupos=[...new Set(D.puestos.map(p=>p[2]))];
+$('puesto').innerHTML=grupos.map(g=>`<optgroup label="${g}">${D.puestos.filter(p=>p[2]===g).map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</optgroup>`).join('');
+$('zona').innerHTML=D.zonas.map(z=>`<option value="${z[0]}">${z[1]}</option>`).join('');
+$('nivel').innerHTML=D.niveles.map(z=>`<option value="${z[0]}">${z[1]}</option>`).join('');
+const poner=()=>{$('puesto').value=E.p;$('zona').value=E.z;$('nivel').value=E.v;pintar()};
+$('puesto').onchange=e=>{E.p=e.target.value;pintar()};$('zona').onchange=e=>{E.z=e.target.value;pintar()};$('nivel').onchange=e=>{E.v=e.target.value;pintar()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o)E.o=b.dataset.o;else if(b.dataset.g)E.g=+b.dataset.g;else if(b.dataset.p){E.p=b.dataset.p;poner();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  const s=b.dataset.o?`[data-o="${b.dataset.o}"]`:`#grupos [data-g="${b.dataset.g}"]`;pintar();document.querySelector(s).focus()});
+const G=$('globo'),ver=(f,x,y)=>{G.textContent=f.dataset.g;G.style.opacity=1;G.style.left=Math.max(8,Math.min(x+14,innerWidth-G.offsetWidth-12))+'px';G.style.top=Math.max(8,Math.min(y+14,innerHeight-G.offsetHeight-12))+'px'};
+document.addEventListener('pointermove',e=>{const f=e.target.closest&&e.target.closest('.fila');f?ver(f,e.clientX,e.clientY):G.style.opacity=0});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('fila')&&e.target.matches(':focus-visible')){const r=e.target.getBoundingClientRect();ver(e.target,r.left+140,r.top+12)}});
+document.addEventListener('focusout',()=>G.style.opacity=0);
+$('intro').textContent=`Skills, sueldos, idiomas y experiencia que piden en ${D.puestos.length} tipos de empleo. Sale de ${n(D.unicas)} ofertas distintas de ${n(D.empresas)} empresas, publicadas en sus propias webs de empleo. Actualizado el ${D.generado}.`;
+$('metodo').innerHTML=[
+`Se han leído ${n(D.leidas)} ofertas de Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio y Teamtailor. Aquí solo cuentan las que siguen abiertas y cuyo título encaja en uno de los ${D.puestos.length} empleos.`,
+`Una misma oferta publicada en muchas ciudades cuenta una sola vez. Para las skills y los sueldos, cada empresa cuenta como mucho 15 ofertas por empleo, y no se cuenta la herramienta que fabrica la propia empresa.`,
+`Todo se hace con reglas y palabras clave, sin inteligencia artificial. Que una oferta nombre una skill no significa siempre que la exija: a veces es un extra o describe al equipo.`,
+`Solo ${n(D.texto)} ofertas entran en el recuento de skills. SmartRecruiters casi nunca da el texto completo, y las descripciones muy largas se guardan hasta 5.000 caracteres.`,
+`Los sueldos son los que publica la empresa, en bruto anual y pasados a euros con el cambio oficial del BCE del ${D.cambio.split('-').reverse().join('/')}. Los pagos por hora se calculan a 1.800 horas al año. Mira la zona antes de comparar: en todo el mundo pesan mucho los de Estados Unidos.`,
+`Estas webs las usan sobre todo empresas tecnológicas e internacionales. No representan todo el mercado laboral, y menos el español.`].map(t=>`<p class="peq">${t}</p>`).join('');
+poner();
+</script>
+</body>
+</html>

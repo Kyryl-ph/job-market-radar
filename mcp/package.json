@@ -1,0 +1,11 @@
+{
+  "name": "job-market-radar-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-data": "node prepare.mjs",
+    "dev": "node prepare.mjs && npx wrangler@4.172.1 dev --port 8791",
+    "test": "node test.mjs",
+    "deploy": "node prepare.mjs && npx wrangler@4.172.1 deploy"
+  }
+}

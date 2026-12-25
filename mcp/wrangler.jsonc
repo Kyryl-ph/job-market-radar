@@ -1,0 +1,14 @@
+{
+  // Worker independiente. No comparte nada con otros proyectos de la cuenta.
+  "name": "job-market-radar",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Las paginas se sirven como archivo estatico: no gastan peticiones del Worker.
+  "assets": { "directory": "./public" },
+  "observability": { "enabled": false },
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "7301", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+node_modules/
+.wrangler/
+datos/
+informe/
+mcp/public/
