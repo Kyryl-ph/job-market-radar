@@ -8,6 +8,8 @@
   // Las paginas se sirven como archivo estatico: no gastan peticiones del Worker.
   "assets": { "directory": "./public" },
   "observability": { "enabled": false },
+  // Contador anonimo: herramienta y programa. Sin preguntas, IP ni pais.
+  "analytics_engine_datasets": [{ "binding": "USO", "dataset": "job_market_radar_uso" }],
   "ratelimits": [
     { "name": "LIMITE", "namespace_id": "7301", "simple": { "limit": 60, "period": 60 } }
   ]

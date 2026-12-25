@@ -14,10 +14,22 @@ const CORS = {
   "Access-Control-Max-Age": "86400"
 };
 const META = "io.modelcontextprotocol/";
+const METHODS = new Set(["initialize", "server/discover", "tools/list", "tools/call", "ping"]);
 
 const json = (body, status = 200, extra = {}) => Response.json(body, { status, headers: { ...CORS, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extra } });
 const fail = (id, code, message, status, data) => json({ jsonrpc: "2.0", id: id ?? null, error: { code, message, ...(data ? { data } : {}) } }, status);
 const isObj = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+
+// Apunta solo el metodo, la herramienta (si existe) y el programa que llama. Nunca los argumentos ni la IP.
+function count(env, req, rpc, params) {
+  try {
+    const tool = rpc.method === "tools/call" ? (TOOLS.some((t) => t.name === params.name) ? params.name : "desconocida") : "";
+    const ci = params.clientInfo || params._meta?.[META + "clientInfo"];
+    const client = typeof ci?.name === "string" ? ci.name : "";
+    const agent = (req.headers.get("User-Agent") || "").split(/[\s/(]/)[0];
+    env.USO?.writeDataPoint({ indexes: [tool || "otros"], blobs: [METHODS.has(rpc.method) ? rpc.method : "otro", tool, client.slice(0, 60), agent.slice(0, 60)], doubles: [1] });
+  } catch (e) { console.error(e); }
+}
 
 function decodeName(v) {
   const m = /^=\?base64\?(.*)\?=$/.exec(v || "");
@@ -37,7 +49,7 @@ function checkModern(req, rpc, params) {
   return null;
 }
 
-async function handle(req) {
+async function handle(req, env) {
   if (!/^application\/json\b/i.test(req.headers.get("Content-Type") || "")) return fail(null, -32600, "Content-Type must be application/json", 415);
   if (Number(req.headers.get("Content-Length")) > MAX_BODY) return fail(null, -32600, "Request too large", 413);
   const text = await req.text();
@@ -51,6 +63,7 @@ async function handle(req) {
   if (rpc.params !== undefined && !isObj(rpc.params)) return fail(rpc.id, -32602, "params must be an object", 400);
 
   const params = rpc.params || {}, header = req.headers.get("MCP-Protocol-Version");
+  count(env, req, rpc, params);
   const modern = rpc.method !== "initialize" && (header === MODERN || rpc.method === "server/discover" || (isObj(params._meta) && META + "protocolVersion" in params._meta));
   if (modern) { const e = checkModern(req, rpc, params); if (e) return e; }
   else if (rpc.method !== "initialize" && header && !LEGACY.includes(header)) return fail(rpc.id, -32022, "Unsupported protocol version", 400, { supported: [MODERN, ...LEGACY], requested: header.slice(0, 40) });
@@ -78,7 +91,7 @@ export default {
     if (req.method !== "POST") return new Response("This is an MCP server: add this address to an MCP client such as Claude.\nGuide: https://github.com/Kyryl-ph/job-market-radar\n", { status: 405, headers: { ...CORS, Allow: "POST, OPTIONS", "Content-Type": "text/plain; charset=utf-8" } });
     const { success } = await env.LIMITE.limit({ key: req.headers.get("CF-Connecting-IP") || "local" });
     if (!success) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Too many requests, wait a minute" } }, 429, { "Retry-After": "60" });
-    try { return await handle(req); }
+    try { return await handle(req, env); }
     catch (e) { console.error(e); return fail(null, -32603, "Internal error", 500); }
   }
 };

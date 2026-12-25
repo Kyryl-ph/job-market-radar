@@ -31,7 +31,7 @@ https://job-market-radar.kyryldubilyer.workers.dev/mcp
 | `skill_demand` | Which jobs ask for n8n? |
 | `list_jobs` | Which job types are there? |
 
-It returns totals and percentages, never the text of the ads. The code does not store questions, and each IP address is limited to about 60 requests per minute. The server is in `mcp/`: a Cloudflare Worker with no dependencies that supports MCP version 2026-07-28 and the two before it.
+It returns totals and percentages, never the text of the ads. It counts which tool is used and from which program, but does not store questions or IP addresses. Each IP address is limited to about 60 requests per minute. The server is in `mcp/`: a Cloudflare Worker with no dependencies that supports MCP version 2026-07-28 and the two before it.
 
 ## How it works
 
